@@ -1,0 +1,8 @@
+/target/
+/dist/
+deployment-dir.txt
+/credentials/
+/data/
+/media/
+*.user
+*.log

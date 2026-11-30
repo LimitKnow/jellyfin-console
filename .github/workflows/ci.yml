@@ -1,0 +1,27 @@
+name: Windows CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Rust
+        run: |
+          rustup update stable
+          rustup component add rustfmt clippy --toolchain stable
+          rustup target add x86_64-pc-windows-msvc --toolchain stable
+      - name: Check formatting
+        run: cargo +stable fmt --all -- --check
+      - name: Test on Windows x64
+        run: cargo +stable test --locked --target x86_64-pc-windows-msvc
+      - name: Lint Rust
+        run: cargo +stable clippy --locked --all-targets --target x86_64-pc-windows-msvc -- -D warnings
+      - name: Build release binary
+        run: cargo +stable build --locked --release --target x86_64-pc-windows-msvc

@@ -1,0 +1,45 @@
+[package]
+name = "jellyfin-console"
+version = "1.2.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Windows console for a local Jellyfin server"
+readme = "README.md"
+license = "MIT"
+
+[dependencies]
+anyhow = "1"
+hex = "0.4"
+roxmltree = "0.21"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tao = "0.35"
+tray-icon = { version = "0.21", default-features = false }
+ureq = { version = "3", default-features = false, features = ["json"] }
+url = "2"
+windows = { version = "0.62", features = ["Win32_System_Com", "Win32_UI_Shell"] }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Environment",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+wry = { version = "0.57", default-features = false, features = ["os-webview"] }
+zeroize = "1"
+
+[build-dependencies]
+find-msvc-tools = "0.1"
+
+[profile.release]
+lto = "thin"
+strip = true

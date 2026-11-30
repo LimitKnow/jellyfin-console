@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN" data-section="dashboard">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jellyfin 控制台</title>
+  <link rel="stylesheet" href="/theme.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="ic-web" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M7 7h.01"/></symbol>
+    <symbol id="ic-service" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6" rx="2"/><rect x="3.5" y="14" width="17" height="6" rx="2"/><path d="M7.5 7h.01m0 10h.01M12 7h4m-4 10h4"/></symbol>
+    <symbol id="ic-settings" viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h9m4 0h3M4 18h4m4 0h8"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+    <symbol id="ic-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2H10l2 2h6.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="10" r="4"/><path d="m11 13 7 7 2-2m-5-1 2-2"/></symbol>
+    <symbol id="ic-power" viewBox="0 0 24 24"><path d="M12 3v8m-5-5a8 8 0 1 0 10 0"/></symbol>
+    <symbol id="ic-theme" viewBox="0 0 24 24"><path d="M20 15.4A8.5 8.5 0 0 1 8.6 4a8.5 8.5 0 1 0 11.4 11.4Z"/></symbol>
+    <symbol id="ic-tray" viewBox="0 0 24 24"><path d="M12 3.5v9m-3-3 3 3 3-3M5 15l1.5 4.5h11L19 15"/></symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M19.5 11a7.5 7.5 0 0 0-13-4.5L4 9m0-4v4h4m-3.5 4a7.5 7.5 0 0 0 13 4.5L20 15m-4 0h4v4"/></symbol>
+    <symbol id="ic-open" viewBox="0 0 24 24"><path d="M8 16 17 7M9 7h8v8"/></symbol>
+    <symbol id="ic-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  </svg>
+  <aside class="rail">
+    <div class="brand" data-drag-window><span class="brand-icon" aria-hidden="true"></span><strong>Jellyfin</strong></div>
+    <nav aria-label="控制台导航">
+      <button data-tab="dashboard" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#ic-web"/></svg>网页管理</button>
+      <button data-tab="overview"><svg class="icon" aria-hidden="true"><use href="#ic-service"/></svg>服务概览</button>
+      <button data-tab="settings"><svg class="icon" aria-hidden="true"><use href="#ic-settings"/></svg>设置</button>
+    </nav>
+    <div class="rail-tools">
+    <button data-action="openMedia" disabled><svg class="icon" aria-hidden="true"><use href="#ic-folder"/></svg>片库目录</button>
+      <button data-action="showAccounts"><svg class="icon" aria-hidden="true"><use href="#ic-key"/></svg>账号密码</button>
+    </div>
+    <div class="rail-status" role="status"><i class="status-dot" aria-hidden="true"></i><span id="rail-status">正在检查</span></div>
+  </aside>
+
+  <main>
+    <header data-drag-window>
+      <h1 id="heading">网页管理</h1>
+      <div class="header-actions">
+        <button id="reload" data-action="reload" class="toolbar-button"><svg class="icon" aria-hidden="true"><use href="#ic-refresh"/></svg>重新加载</button>
+        <div class="window-buttons" role="group" aria-label="窗口控制">
+          <button type="button" class="window-button" data-action="minimize" aria-label="最小化" title="最小化"><span class="window-icon minimize-icon" aria-hidden="true"></span></button>
+          <button type="button" id="maximize" class="window-button" data-action="toggleMaximize" aria-label="最大化" title="最大化"><span class="window-icon maximize-icon" aria-hidden="true"></span></button>
+          <button type="button" class="window-button window-close" data-action="closeWindow" aria-label="关闭窗口" title="关闭窗口"><span class="window-icon close-icon" aria-hidden="true"></span></button>
+        </div>
+      </div>
+    </header>
+    <section id="dashboard" class="page dashboard" aria-labelledby="heading">
+      <div class="empty">
+        <div class="empty-heading"><svg class="icon" aria-hidden="true"><use href="#ic-web"/></svg><h2 id="dashboard-title">正在连接 Jellyfin</h2></div>
+        <p id="dashboard-description">管理页面将在服务就绪后加载。</p>
+        <button id="dashboard-start" class="filled" data-action="start" hidden>启动 Jellyfin</button>
+        <button id="dashboard-choose" class="filled" data-action="chooseDirectory" hidden>选择服务端目录</button>
+      </div>
+    </section>
+
+    <section id="overview" class="page scroller" hidden aria-labelledby="heading">
+      <div class="page-content">
+        <section class="service" aria-labelledby="service-title">
+          <div class="service-heading">
+            <span class="service-icon"><svg class="icon" aria-hidden="true"><use href="#ic-service"/></svg></span>
+            <div class="service-copy">
+              <h2 id="service-title">Jellyfin 服务</h2>
+              <span class="service-status"><i class="status-dot" aria-hidden="true"></i><span id="service-status">正在检查</span></span>
+            </div>
+            <div class="button-row">
+              <button data-action="start" class="filled" disabled>启动</button>
+              <button data-action="stop" class="outlined" disabled>停止</button>
+            </div>
+          </div>
+          <dl class="service-details">
+            <div><dt>本机地址</dt><dd><code id="service-address">—</code></dd></div>
+            <div><dt>服务版本</dt><dd id="service-version">—</dd></div>
+          </dl>
+        </section>
+        <div class="section-block">
+          <h2 class="section-label">常用操作</h2>
+          <div class="action-list">
+            <button class="utility" data-action="openMedia" disabled><svg class="icon" aria-hidden="true"><use href="#ic-folder"/></svg><span><strong>片库目录</strong><small id="media-help">打开本机视频文件夹</small></span><svg class="icon trailing" aria-hidden="true"><use href="#ic-open"/></svg></button>
+            <button class="utility" data-action="showAccounts"><svg class="icon" aria-hidden="true"><use href="#ic-key"/></svg><span><strong>账号密码</strong><small>查看网页管理和手机播放凭据</small></span><svg class="icon trailing" aria-hidden="true"><use href="#ic-next"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="page scroller" hidden aria-labelledby="heading">
+      <div class="page-content settings-content">
+        <section class="section-block" aria-labelledby="deployment-title">
+          <h2 class="section-label" id="deployment-title">服务端</h2>
+          <div class="preferences">
+            <div class="deployment">
+              <svg class="icon" aria-hidden="true"><use href="#ic-folder"/></svg>
+              <div class="deployment-copy">
+                <strong>当前目录</strong>
+                <span id="deployment-path">正在检查…</span>
+                <strong class="deployment-data-label">数据目录</strong>
+                <span id="data-path">—</span>
+              </div>
+              <button type="button" class="tonal" data-action="chooseDirectory">选择目录</button>
+            </div>
+          </div>
+        </section>
+        <section class="section-block" aria-labelledby="appearance-title">
+          <h2 class="section-label" id="appearance-title">外观</h2>
+          <div class="preferences">
+            <label class="setting">
+              <svg class="icon" aria-hidden="true"><use href="#ic-theme"/></svg>
+              <span><strong id="dark-theme-title">深色主题</strong><small id="dark-theme-help">切换控制台外观。网页后台可在 Jellyfin 的显示设置中调整主题。</small></span>
+              <input id="dark-theme" type="checkbox" role="switch" aria-labelledby="dark-theme-title" aria-describedby="dark-theme-help" disabled>
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+          </div>
+        </section>
+        <section class="section-block" aria-labelledby="behavior-title">
+          <h2 class="section-label" id="behavior-title">启动与窗口</h2>
+          <div class="preferences">
+            <label class="setting"><svg class="icon" aria-hidden="true"><use href="#ic-power"/></svg><span><strong>开机自启动</strong><small id="startup-help">登录 Windows 时启动 Jellyfin 服务</small></span><input id="startup" type="checkbox" role="switch" aria-describedby="startup-help" disabled><span class="switch" aria-hidden="true"></span></label>
+            <label class="setting"><svg class="icon" aria-hidden="true"><use href="#ic-tray"/></svg><span><strong>最小化到系统托盘</strong><small>点击系统托盘图标恢复窗口</small></span><input id="tray" type="checkbox" role="switch"><span class="switch" aria-hidden="true"></span></label>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="accounts" aria-labelledby="accounts-title">
+    <div class="dialog-heading"><h2 id="accounts-title">账号密码</h2><form method="dialog"><button class="icon-button" aria-label="关闭" autofocus><span class="window-icon close-icon" aria-hidden="true"></span></button></form></div>
+    <p id="accounts-pending" aria-live="polite">正在读取本机保存的登录信息…</p>
+    <div id="account-list" hidden></div>
+    <p id="account-feedback" class="account-feedback" role="status" hidden></p>
+  </dialog>
+  <template id="account-template">
+    <div class="account"><div class="account-label"><h3></h3><code></code></div><div class="password-row"><input type="password" readonly aria-label="密码" autocomplete="off" placeholder="••••••••"><button class="tonal reveal" aria-pressed="false">显示</button><button class="outlined copy">复制</button></div></div>
+  </template>
+
+  <dialog id="stop-confirm" aria-labelledby="stop-title">
+    <h2 id="stop-title">停止 Jellyfin？</h2>
+    <p>正在播放的视频会中断。</p>
+    <form method="dialog" class="dialog-actions"><button class="tonal" value="cancel" autofocus>取消</button><button class="filled" value="stop">停止</button></form>
+  </dialog>
+
+  <div id="toast" role="status" hidden></div>
+  <div class="window-edges" aria-hidden="true">
+    <span data-resize="North"></span><span data-resize="South"></span>
+    <span data-resize="West"></span><span data-resize="East"></span>
+    <span data-resize="NorthWest"></span><span data-resize="NorthEast"></span>
+    <span data-resize="SouthWest"></span><span data-resize="SouthEast"></span>
+  </div>
+</body>
+</html>

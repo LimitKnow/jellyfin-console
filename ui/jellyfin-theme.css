@@ -1,0 +1,30 @@
+:root, [data-theme="dark"] {
+  --console-top: #231d2d;
+  --jf-palette-background-default: #17131f !important;
+  --jf-palette-background-paper: #292337 !important;
+  --jf-palette-primary-main: #d4baff !important;
+  --jf-palette-primary-mainChannel: 212 186 255 !important;
+  --jf-palette-primary-light: #eaddff !important;
+  --jf-palette-primary-dark: #ad8fe5 !important;
+  --jf-palette-primary-contrastText: #3a205e !important;
+}
+
+[data-theme="light"] {
+  --console-top: #eee9f5;
+  --jf-palette-background-default: #fbf8ff !important;
+  --jf-palette-background-paper: #f4effb !important;
+  --jf-palette-primary-main: #6949a1 !important;
+  --jf-palette-primary-mainChannel: 105 73 161 !important;
+  --jf-palette-primary-light: #855ebf !important;
+  --jf-palette-primary-dark: #52357e !important;
+  --jf-palette-primary-contrastText: #ffffff !important;
+}
+
+.MuiAppBar-root { background-color: var(--console-top) !important; }
+.MuiButton-root, .MuiChip-root, .emby-button.raised { border-radius: 999px !important; }
+.MuiCard-root, .MuiDialog-paper { border-radius: 24px !important; }
+.MuiOutlinedInput-root { border-radius: 12px !important; }
+.MuiDrawer-paper { background-color: var(--console-top) !important; }
+.MuiListItemButton-root.Mui-selected { border-radius: 14px; }
+#loginPage .manualLoginForm, #loginPage .readOnlyContent { max-inline-size: 440px; margin-inline: auto; }
+.manualLoginForm input[is="emby-input"] { border-radius: 12px !important; }

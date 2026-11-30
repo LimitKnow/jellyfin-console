@@ -1,0 +1,43 @@
+name: Build Windows release files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Rust and Inno Setup
+        shell: pwsh
+        run: |
+          rustup update stable
+          rustup target add x86_64-pc-windows-msvc --toolchain stable
+          $setup = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.4.exe'
+          $compiler = Join-Path $env:RUNNER_TEMP 'inno'
+          Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe' -OutFile $setup
+          $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash
+          if ($hash -ine 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c') {
+              throw 'Inno Setup checksum mismatch'
+          }
+          $process = Start-Process -FilePath $setup -ArgumentList @(
+              '/PORTABLE=1', '/VERYSILENT', '/NORESTART', ('/DIR="' + $compiler + '"')
+          ) -PassThru -Wait -WindowStyle Hidden
+          if ($process.ExitCode -ne 0) { throw 'Could not install the portable compiler' }
+      - name: Build release files
+        shell: pwsh
+        run: |
+          $env:RUSTUP_TOOLCHAIN = 'stable'
+          .\scripts\Build-Installer.ps1 -Iscc (Join-Path $env:RUNNER_TEMP 'inno\ISCC.exe')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jellyfin-console-windows-x64
+          path: |
+            dist/*-setup.exe
+            dist/*-source.zip
+            dist/SHA256SUMS.txt
+            dist/THIRD-PARTY-NOTICES.txt
+          if-no-files-found: error
