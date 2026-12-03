@@ -9,6 +9,10 @@ Jellyfin Console 是用来管理本机 Jellyfin 服务的 Windows 桌面应用�
 
 这是一个独立项目。Jellyfin 服务端及其网页和播放器由 [Jellyfin 项目](https://github.com/jellyfin/jellyfin)提供。
 
+<img src="assets/readme/service-overview.jpg" alt="Jellyfin Console 的服务概览，显示服务状态和启动、停止按钮" width="760">
+
+*Jellyfin Console 服务概览，当前尚未连接本机服务端。*
+
 ## 快速开始
 
 需要 Windows x64（Windows 10 1809 或更新版本）和 WebView2 Runtime。如果还没有 Jellyfin 服务端，请先[准备本机服务端](#准备本机服务端)。
