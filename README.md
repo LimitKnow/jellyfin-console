@@ -1,6 +1,6 @@
 # Jellyfin Console
 
-用于 Windows 的本机 Jellyfin 控制台，采用 Rust、WebView2 和 Material You 风格界面。
+Jellyfin Console 是用来管理本机 Jellyfin 服务的 Windows 桌面应用，可在同一窗口查看服务状态、启动服务和打开网页后台，采用 Material You 风格界面。
 
 - 选择并记住所连接的本机 Jellyfin 服务，在控制台内查看状态、启动和正常停止。
 - 在窗口中打开网页后台。首次登录后，由 WebView2 保留登录会话。
@@ -9,18 +9,20 @@
 
 这是一个独立项目。Jellyfin 服务端及其网页和播放器由 [Jellyfin 项目](https://github.com/jellyfin/jellyfin)提供。
 
-## 安装
+## 快速开始
 
-1. 下载 `JellyfinConsole-1.2.0-windows-x64-setup.exe` 和同版的 `SHA256SUMS.txt`。
-2. 运行安装程序。默认按当前用户安装，可勾选创建桌面快捷方式。
-3. 在 **Jellyfin server directory** 选择已有目录，也可在打开控制台后，通过 **设置 → 服务端 → 选择目录** 完成连接。
-4. 从开始菜单打开 **Jellyfin Console**。如果电脑缺少 WebView2，安装向导结束页提供 [Microsoft 官方运行时下载](https://developer.microsoft.com/microsoft-edge/webview2/#download-section)。
+需要 Windows x64（Windows 10 1809 或更新版本）和 WebView2 Runtime。如果还没有 Jellyfin 服务端，请先[准备本机服务端](#准备本机服务端)。
 
-安装程序面向 Windows x64，最低系统版本设为 Windows 10 1809。控制台运行需要 WebView2。可以在 Windows「已安装的应用」卸载控制台。控制台默认安装到 `%LOCALAPPDATA%\Programs\JellyfinConsole`，界面设置和网页会话位于 `%LOCALAPPDATA%\JellyfinRustConsole`。
+1. 下载 [Jellyfin Console v1.2.0 安装包](https://github.com/LimitKnow/jellyfin-console/releases/download/v1.2.0/JellyfinConsole-1.2.0-windows-x64-setup.exe)及同版的 [SHA-256 校验文件](https://github.com/LimitKnow/jellyfin-console/releases/download/v1.2.0/SHA256SUMS.txt)。安装包未签名。可在下载目录运行 `Get-FileHash .\JellyfinConsole-1.2.0-windows-x64-setup.exe -Algorithm SHA256`，再与校验文件对照。
+2. 运行安装程序。默认按当前用户安装，可勾选创建桌面快捷方式。在 **Jellyfin server directory** 可选中已有的服务端目录，也可以稍后在控制台中选择。如果缺少 WebView2，安装向导结束页会提供 [Microsoft 官方运行时下载](https://developer.microsoft.com/microsoft-edge/webview2/#download-section)。
+3. 从开始菜单打开 **Jellyfin Console**。如果还没有选定服务端，打开 **设置 → 服务端 → 选择目录**，选择已有的服务端根目录或 `jellyfin.exe` 所在目录。
+4. 在 **服务概览** 查看服务状态。使用可由控制台启动的部署时，可在此点击 **启动**。进入 **网页管理** 登录 Jellyfin。若状态是「等待初始设置」，在同一页面完成 Jellyfin 的首次设置。
 
-覆盖安装时，可在向导中更换服务端目录。交互式卸载会询问是否一并清理控制台设置、网页登录会话和 WebView2 缓存，默认保留。静默卸载保留这些数据。
+## 安装位置与卸载
 
-当前提供未签名的 EXE。安装前可用 `Get-FileHash .\JellyfinConsole-1.2.0-windows-x64-setup.exe -Algorithm SHA256` 计算哈希，再与同版 `SHA256SUMS.txt` 对照。
+控制台默认安装到 `%LOCALAPPDATA%\Programs\JellyfinConsole`，界面设置和网页会话位于 `%LOCALAPPDATA%\JellyfinRustConsole`。覆盖安装时，可在向导中更换服务端目录。
+
+可在 Windows「已安装的应用」卸载控制台。交互式卸载会询问是否一并清理控制台设置、网页登录会话和 WebView2 缓存，默认保留。静默卸载保留这些数据。
 
 ## 准备本机服务端
 
@@ -82,6 +84,10 @@ cargo build --locked --release --target x86_64-pc-windows-msvc
 ```powershell
 .\scripts\Build-Installer.ps1 -Iscc 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
 ```
+
+## 项目维护
+
+查看[版本记录](CHANGELOG.md)、[贡献指南](CONTRIBUTING.md)和[安全问题报告方式](SECURITY.md)。所有发布版本见 [GitHub Releases](https://github.com/LimitKnow/jellyfin-console/releases)。
 
 ## 许可证
 
